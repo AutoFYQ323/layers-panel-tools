@@ -8,10 +8,13 @@
 import os
 
 from qgis.PyQt.QtWidgets import QFileDialog, QInputDialog, QMessageBox
+from qgis.PyQt.QtXml import QDomDocument
 from qgis.core import (
     QgsFeature,
+    QgsMapLayer,
     QgsMapLayerStyle,
     QgsProject,
+    QgsReadWriteContext,
     QgsVectorFileWriter,
     QgsVectorLayer,
     QgsWkbTypes,
@@ -318,10 +321,6 @@ def copy_current(iface, with_features):
     if not loaded.isValid():
         _tell(iface, tr("文件已保存：%s") % path)
         return
-    style = QgsMapLayerStyle()
-    style.readFromLayer(layer)
-    if style.isValid():
-        style.writeToLayer(loaded)
     QgsProject.instance().addMapLayer(loaded, False)
     root = QgsProject.instance().layerTreeRoot()
     node = root.findLayer(layer.id())
@@ -333,11 +332,55 @@ def copy_current(iface, with_features):
             root.addLayer(loaded)
     else:
         root.addLayer(loaded)
+    _copy_layer_style(layer, loaded)
     try:
         loaded.triggerRepaint()
     except Exception:
         pass  # nosec
+    try:
+        iface.layerTreeView().refreshLayerSymbology(loaded.id())
+    except Exception:
+        pass  # nosec
     _tell(iface, tr("已复制图层「%s」到：\n%s") % (name, path))
+
+
+def _copy_layer_style(source, target):
+    """Copy symbols, labels and the rest of the style after the layer is in the project."""
+    doc = QDomDocument()
+    try:
+        error = source.exportNamedStyle(doc, QgsReadWriteContext())
+    except TypeError:
+        error = source.exportNamedStyle(doc)
+    if isinstance(error, tuple):
+        error = error[-1]
+    categories = None
+    try:
+        categories = qt_attr(QgsMapLayer, "AllStyleCategories")
+    except Exception:
+        categories = None
+    pasted = False
+    if not error:
+        try:
+            if categories is None:
+                result = target.importNamedStyle(doc)
+            else:
+                result = target.importNamedStyle(doc, categories)
+        except Exception:
+            result = False
+        pasted = result[0] if isinstance(result, tuple) else bool(result)
+    if not pasted:
+        style = QgsMapLayerStyle()
+        style.readFromLayer(source)
+        if style.isValid():
+            style.writeToLayer(target)
+    try:
+        target.setOpacity(source.opacity())
+    except Exception:
+        pass  # nosec
+    try:
+        target.emitStyleChanged()
+    except Exception:
+        pass  # nosec
 
 
 def _fill(iface, menu):

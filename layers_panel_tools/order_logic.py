@@ -19,6 +19,7 @@ DEFAULT_HIDDEN = (
     "lpt:multiline",
     "lpt:line_dir",
     "lpt:quick_classify",
+    "lpt:field_map",
     "lpt:organize",
     "lpt:repair",
     "lpt:find",
@@ -54,6 +55,7 @@ DEFAULT_PLUGIN_ORDER = (
     "lpt:multiline",
     "lpt:line_dir",
     "lpt:quick_classify",
+    "lpt:field_map",
     "lpt:organize",
     "lpt:repair",
     "lpt:find",
@@ -261,6 +263,10 @@ def self_check():
         [],
         ["lpt:basemap", "lpt:labels", "lpt:field_label"],
     )
+    assert "lpt:field_map" in DEFAULT_PLUGIN_ORDER  # nosec
+    assert "lpt:field_map" in DEFAULT_HIDDEN  # nosec
+    assert factory_row("lpt:field_map") == 3  # nosec
+    assert DEFAULT_PLUGIN_ORDER.index("lpt:field_map") == DEFAULT_PLUGIN_ORDER.index("lpt:quick_classify") + 1  # nosec
     assert factory_row("lpt:multiline") == 3  # nosec
     assert sort_plugin_tools(["lpt:organize", "lpt:quick_classify", "lpt:line_dir", "lpt:multiline", "lpt:class_export"]) == [
         "lpt:class_export",

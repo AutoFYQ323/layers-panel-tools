@@ -51,6 +51,9 @@ _DIALOG = None
 _CONTROLLER = None
 _SETTINGS_KEY = "multiline"
 _TEMP_LAYER_NAME = "多点画线_临时"
+_GROUP_NAME = "多点画线"
+_GROUP_PROP = "lpt_multiline_group"
+_LAYER_PROP = "lpt_multiline_temp"
 _ID_ROLE = user_role()
 _NAME_ROLE = user_role(1)
 _PROJECT_GEN = [0]
@@ -127,6 +130,159 @@ def _make_field(name):
         return QgsField(name, _string_type())
     except Exception:
         return QgsField(name=name, type=_string_type())
+
+
+def _is_group_node(node):
+    return node is not None and hasattr(node, "insertGroup")
+
+
+def _find_multiline_group(root):
+    shown = tr(_GROUP_NAME)
+    found = [None]
+
+    def walk(node):
+        for child in list(node.children()):
+            if not _is_group_node(child):
+                continue
+            key = ""
+            try:
+                key = child.customProperty(_GROUP_PROP) or ""
+            except Exception:
+                key = ""
+            name = ""
+            try:
+                name = child.name() or ""
+            except Exception:
+                name = ""
+            if key == _GROUP_NAME or name in (_GROUP_NAME, shown):
+                found[0] = child
+                return
+            walk(child)
+            if found[0] is not None:
+                return
+
+    walk(root)
+    return found[0]
+
+
+def _ensure_multiline_group(root):
+    group = _find_multiline_group(root)
+    shown = tr(_GROUP_NAME)
+    if group is None:
+        group = root.insertGroup(0, shown)
+    else:
+        try:
+            if group.name() != shown:
+                group.setName(shown)
+        except Exception:
+            pass  # nosec
+    try:
+        group.setCustomProperty(_GROUP_PROP, _GROUP_NAME)
+    except Exception:
+        pass  # nosec
+    return group
+
+
+def retitle_multiline_legend():
+    """Rename the multi-point result group and its temporary line into the current language."""
+    try:
+        root = QgsProject.instance().layerTreeRoot()
+    except Exception:
+        return
+    shown_group = tr(_GROUP_NAME)
+    shown_layer = tr(_TEMP_LAYER_NAME)
+
+    def walk(node):
+        for child in list(node.children()):
+            if _is_group_node(child):
+                key = ""
+                try:
+                    key = child.customProperty(_GROUP_PROP) or ""
+                except Exception:
+                    key = ""
+                if key == _GROUP_NAME:
+                    if child.name() != shown_group:
+                        try:
+                            child.setName(shown_group)
+                        except Exception:
+                            pass  # nosec
+                walk(child)
+                continue
+            layer = None
+            try:
+                layer = child.layer()
+            except Exception:
+                layer = None
+            if layer is None:
+                continue
+            mark = ""
+            try:
+                mark = layer.customProperty(_LAYER_PROP) or ""
+            except Exception:
+                mark = ""
+            if mark != _TEMP_LAYER_NAME:
+                continue
+            try:
+                if layer.name() != shown_layer:
+                    layer.setName(shown_layer)
+            except Exception:
+                pass  # nosec
+
+    walk(root)
+
+
+def _publish_temp_layer(layer):
+    """Put the memory line in its own group at the top of the layer tree."""
+    if layer is None:
+        return
+    try:
+        layer.setCustomProperty(_LAYER_PROP, _TEMP_LAYER_NAME)
+    except Exception:
+        pass  # nosec
+    try:
+        shown = tr(_TEMP_LAYER_NAME)
+        if (layer.name() or "") != shown:
+            layer.setName(shown)
+    except Exception:
+        pass  # nosec
+    project = QgsProject.instance()
+    root = project.layerTreeRoot()
+    group = _ensure_multiline_group(root)
+    node = None
+    try:
+        node = root.findLayer(layer.id())
+    except Exception:
+        node = None
+    if node is None:
+        try:
+            project.addMapLayer(layer, False)
+        except TypeError:
+            project.addMapLayer(layer)
+            try:
+                node = root.findLayer(layer.id())
+            except Exception:
+                node = None
+        else:
+            try:
+                group.insertLayer(0, layer)
+            except Exception:
+                root.insertLayer(0, layer)
+            return
+    if node is None:
+        return
+    try:
+        if node.parent() is group:
+            return
+    except Exception:
+        pass  # nosec
+    try:
+        clone = node.clone()
+        group.insertChildNode(0, clone)
+        parent = node.parent()
+        if parent is not None:
+            parent.removeChildNode(node)
+    except Exception:
+        pass  # nosec
 
 
 def _bump_project_gen(*_args):
@@ -1000,8 +1156,15 @@ class MultilineController:
             current = getattr(self, "output_layer", None)
             if current is not None and current.isValid() and current in list(QgsProject.instance().mapLayers().values()):
                 provider = current.providerType() if callable(getattr(current, "providerType", None)) else ""
-                if (provider == "memory" or (current.name() or "").strip() == tr(_TEMP_LAYER_NAME) or (current.name() or "").strip() == _TEMP_LAYER_NAME):
+                mark = ""
+                try:
+                    mark = current.customProperty(_LAYER_PROP) or ""
+                except Exception:
+                    mark = ""
+                named = (current.name() or "").strip()
+                if provider == "memory" or mark == _TEMP_LAYER_NAME or named in (tr(_TEMP_LAYER_NAME), _TEMP_LAYER_NAME):
                     if current.crs() and current.crs().authid() == want:
+                        _publish_temp_layer(current)
                         return current
             self.output_layer = None
         except RuntimeError:
@@ -1013,7 +1176,7 @@ class MultilineController:
             if not layer.isValid():
                 _notify(parent, tr("多点画线"), tr("无法创建临时线图层。"), warning=True)
                 return None
-            QgsProject.instance().addMapLayer(layer)
+            _publish_temp_layer(layer)
             self.output_layer = layer
             return layer
         except Exception:
@@ -1724,6 +1887,7 @@ class MultilineDialog(QDialog):
         self._warned_specified = False
         self.retranslate()
         subscribe(self, self.retranslate)
+        retitle_multiline_legend()
         self._refresh_layers()
         self._apply_to_controller()
 
@@ -1762,6 +1926,7 @@ class MultilineDialog(QDialog):
         self._sync_frame_text()
         self._update_crs_label()
         apply_direction(self)
+        retitle_multiline_legend()
 
     def auto_generate(self):
         # No separate Generate button: generation runs only when this is on (default on).

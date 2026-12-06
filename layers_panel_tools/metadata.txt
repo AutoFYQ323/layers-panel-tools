@@ -3,7 +3,7 @@ name=Layers Panel Tools
 qgisMinimumVersion=3.28
 qgisMaximumVersion=4.99
 description=Extra buttons on the Layers panel toolbar: visibility schemes, batch export and select, layer manager, polygon tools, labels, basemap presets, and more. Custom shortcuts, a configurable layer/group right-click menu (including third-party tools), and six interface languages.
-version=1.0.13
+version=1.0.15
 author=youyu
 email=jd_sys_xx@163.com
 about=This plugin adds tools to the Layers panel toolbar only — not the main QGIS toolbar. Icons only on the bar; names show on hover and can be renamed in settings.
@@ -17,7 +17,12 @@ tags=layers, panel, toolbar, visibility, organize, rename, opacity, style, label
 homepage=https://yuyouhui.online/tools/qgis/layers-panel-tools/
 tracker=https://github.com/AutoFYQ323/layers-panel-tools/issues
 repository=https://github.com/AutoFYQ323/layers-panel-tools
-changelog=1.0.13
+changelog=1.0.15
+    Custom field labels keep the font, buffer, and placement when the field changes. Rule-based labels are left unchanged.
+    Multi-point draw line puts its temporary line in a group at the top of the layer tree.
+    Copy layer stays beside the original and keeps the full style.
+    New tool, off by default: copy features by field mapping, from a file or the clipboard. The mapping lasts until QGIS closes. Source layer names show the feature count. Copying into a shapefile no longer fails on a null feature id.
+    1.0.13
     System properties are split into layer and group pages. Each page can reload the live right-click menu, add or remove separators, and keep QGIS submenus (such as style categories) when an item is placed in a group.
     A third-party right-click entry no longer hides that plugin's own toolbar button. Layer visibility schemes are saved and applied only when you ask; nothing is created or applied on its own.
     Batch export can use the current map view or a drawn area, and can limit itself to layers checked in the Layers panel. The drawn area stays on the map until you export, switch mode, draw again, or close the dialog.

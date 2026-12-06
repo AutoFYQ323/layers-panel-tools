@@ -9,7 +9,7 @@ try:
 except ImportError:
     from qgis.PyQt.QtWidgets import QAction
 
-from .buttons import make_menu_action as build_menu_action, make_toolbar_button
+from .buttons import make_menu_action as build_menu_action, make_toolbar_button, report
 from .i18n import tr
 from .icons import load_icon
 from .label_toggle import _placement
@@ -134,6 +134,30 @@ def _fill_menu(iface, menu):
         menu.addAction(action)
 
 
+def _label_settings(layer):
+    """('simple', settings) keeps font and buffer. ('rule', None) must not be replaced."""
+    try:
+        labeling = layer.labeling()
+    except Exception:
+        labeling = None
+    if labeling is None:
+        return "none", None
+    try:
+        kind = str(labeling.type() or "")
+    except Exception:
+        kind = ""
+    if "rule" in kind.lower():
+        return "rule", None
+    try:
+        current = labeling.settings()
+    except Exception:
+        return "none", None
+    try:
+        return "simple", QgsPalLayerSettings(current)
+    except Exception:
+        return "simple", current
+
+
 def _apply(iface, layer, field_name):
     if layer is None or not is_vector(layer):
         tell(iface, tr("自定义标注"), tr("请先在图层面板里选中一个矢量图层。"), warning=True)
@@ -147,14 +171,24 @@ def _apply(iface, layer, field_name):
             return
         _repaint(iface, layer)
         return
-    settings = QgsPalLayerSettings()
+    kind, settings = _label_settings(layer)
+    if kind == "rule":
+        report(
+            iface.mainWindow(),
+            tr("自定义标注"),
+            tr("这个图层用的是规则标注。这里换字段会丢掉这些规则，所以没有改。"),
+            warning=True,
+        )
+        return
+    if settings is None:
+        settings = QgsPalLayerSettings()
+        placement = _placement(layer)
+        if placement is not None:
+            try:
+                settings.placement = placement
+            except Exception:
+                pass  # nosec
     settings.fieldName = field_name
-    placement = _placement(layer)
-    if placement is not None:
-        try:
-            settings.placement = placement
-        except Exception:
-            pass  # nosec
     try:
         layer.setLabeling(QgsVectorLayerSimpleLabeling(settings))
         layer.setLabelsEnabled(True)

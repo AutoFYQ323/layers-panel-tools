@@ -31,6 +31,7 @@ tr("选择一个图层，按类写成多个文件，默认存到工程所在文�
 tr("在图层面板工具条上打开配置窗，从点图层框选或画线取点，按相邻两点各生成一段直线。可对参考线去重，输出到临时层或指定线图层。")
 tr("自选起点和多个线图层，检查线方向是否从起点向外连贯，端点在容差内才算相接。可在结果里翻转反向线段。")
 tr("按图层符号化分类给选中要素赋值；可钉住图层，从其他层复制几何后再分类。支持跳过确认与定时自动保存。")
+tr("按字段对照，把源图层的要素复制到目标图层。可从文件或剪贴板加载源图层。这次的对照会记住，关掉 QGIS 后清空。")
 tr(
     "在地图上画多边形，对多个图层选中/复制/移动/删除范围内要素，"
     "或把选中结果批量导出到文件夹。"
@@ -123,6 +124,9 @@ _BUTTON_LINE_DIR = (
 _BUTTON_QUICK_CLASSIFY = (
     "按图层符号化分类给选中要素赋值；可钉住图层，从其他层复制几何后再分类。支持跳过确认与定时自动保存。"
 )
+_BUTTON_FIELD_MAP = (
+    "按字段对照，把源图层的要素复制到目标图层。可从文件或剪贴板加载源图层。这次的对照会记住，关掉 QGIS 后清空。"
+)
 _BUTTON_POLY = (
     "在地图上画多边形，对多个图层选中/复制/移动/删除范围内要素，"
     "或把选中结果批量导出到文件夹。"
@@ -174,6 +178,7 @@ BUTTON_HELP = {
     "lpt:multiline": _BUTTON_MULTILINE,
     "lpt:line_dir": _BUTTON_LINE_DIR,
     "lpt:quick_classify": _BUTTON_QUICK_CLASSIFY,
+    "lpt:field_map": _BUTTON_FIELD_MAP,
     "lpt:poly_select": _BUTTON_POLY,
     "lpt:feature_count": _BUTTON_FEATURE_COUNT,
     "lpt:switch": _BUTTON_SWITCH,

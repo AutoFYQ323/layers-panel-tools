@@ -1,6 +1,6 @@
 ﻿# Layers Panel Tools
 
-QGIS plugin that adds buttons to the toolbar of the existing Layers panel. Version **1.0.13**. There is no icon on the main QGIS toolbar, and the built-in Layers panel is not replaced.
+QGIS plugin that adds buttons to the toolbar of the existing Layers panel. Version **1.0.15**. There is no icon on the main QGIS toolbar, and the built-in Layers panel is not replaced.
 
 - **Page:** https://yuyouhui.online/tools/qgis/layers-panel-tools/
 - **Issues:** https://github.com/AutoFYQ323/layers-panel-tools/issues
@@ -9,11 +9,26 @@ QGIS plugin that adds buttons to the toolbar of the existing Layers panel. Versi
 - **Languages:** 中文, English, Español, Français, Deutsch, العربية. The first open follows the QGIS interface language, then the system language; anything else starts in English. The choice is remembered. Arabic lays plugin windows out from right to left.
 - **Data:** local project layers and files you choose. This plugin does not download data, sign in to a website, or call an external service.
 
+## Publishing to the Youyu page
+
+- Youyu project: `J:\123\youyu&waimaotong\01-有余-常改\` (command cheatsheet: `上传命令.md`, section "QGIS 插件 ZIP").
+- slug: `layers-panel-tools`; the page is generated from `Converter\scripts\qgis_catalog.py`, and the download filename must match the zip filename.
+- ZIP only (version/filename unchanged): `cd "J:\123\youyu&waimaotong\01-有余-常改\Converter"` then `.\scripts\upload_qgis_zip.ps1 -Slug layers-panel-tools -ZipPath "<zip path>"`.
+- Copy or version changes: edit the `layers-panel-tools` entry in `qgis_catalog.py`, then run `.\deploy.ps1` in the Converter folder.
+- SSH key auth is already configured (`SshKey` in `deploy.config.ps1`); uploads and deploys need no password.
+
 ## On by default (first install, 10)
 
 Labels, layer manager, edit timeline, batch export, polygon select, feature count, visibility schemes, flash locate, layer actions, and class export. The settings button stays on.
 
-A saved toolbar keeps its own checks. Basemap presets, batch select, solo, line marks, and custom field labels start off on a new install, together with multi-point draw line, line direction check, quick classify, organize, repair sources, find, show all, hide all, move, opacity, copy style, rename, copy files, color tags, scale check, and render check. The old “split by field into subset layers” button is gone. Writing one file per field value is class export.
+A saved toolbar keeps its own checks. Basemap presets, batch select, solo, line marks, and custom field labels start off on a new install, together with multi-point draw line, line direction check, quick classify, field-mapping copy, organize, repair sources, find, show all, hide all, move, opacity, copy style, rename, copy files, color tags, scale check, and render check. The old “split by field into subset layers” button is gone. Writing one file per field value is class export.
+
+## What 1.0.15 adds
+
+- **Custom field labels** keep the font, buffer, and placement when the field changes. Rule-based labels are left unchanged.
+- **Multi-point draw line** puts its temporary line in a group at the top of the layer tree. If you later move that group, it stays where you put it.
+- **Copy layer** stays beside the original and keeps the full style.
+- **Field-mapping copy** is a new toolbar tool, off by default. Load a source from a file (multi-select) or the clipboard, map fields, and copy into a target layer. The mapping lasts until QGIS closes. Source names show the feature count. In both layer lists, layers already in the project are green, and layers loaded from a file or the clipboard are red. Copying into a shapefile writes through the data provider, so new features get real ids.
 
 ## What 1.0.13 adds
 
@@ -40,7 +55,7 @@ When only a category row is selected, solo, flash, and “toggle the selected ca
 
 ## Install
 
-1. Download [layers_panel_tools_1.0.13.zip](https://github.com/AutoFYQ323/layers-panel-tools/releases), or use the `layers_panel_tools` folder in this repository. The same zip is also on the page above, named `layers-panel-tools-1.0.13.zip`. You can also search for Layers Panel Tools in the QGIS plugin repository.
+1. Download [layers_panel_tools_1.0.15.zip](https://github.com/AutoFYQ323/layers-panel-tools/releases), or use the `layers_panel_tools` folder in this repository. The same zip is also on the page above, named `layers-panel-tools-1.0.15.zip`. You can also search for Layers Panel Tools in the QGIS plugin repository.
 2. In QGIS: **Plugins → Manage and Install Plugins → Install from ZIP**.
 3. Quit QGIS completely and open it again. Buttons are on the Layers panel toolbar. Settings is the last button on that bar.
 

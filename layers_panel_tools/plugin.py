@@ -48,9 +48,10 @@ from .switchboard import make_menu_action as switch_menu_action
 from .layer_ops import make_menu_action as layer_ops_menu_action
 from .line_ends import close_line_ends, make_menu_action as line_ends_menu_action
 from .class_export import close_class_export, make_menu_action as class_export_menu_action
-from .multiline_tool import close_multiline, make_menu_action as multiline_menu_action
+from .multiline_tool import close_multiline, make_menu_action as multiline_menu_action, retitle_multiline_legend
 from .line_dir_tool import close_line_dir, make_menu_action as line_dir_menu_action
 from .quick_classify import close_quick_classify, make_menu_action as quick_classify_menu_action
+from .field_map_tool import close_field_map, make_menu_action as field_map_menu_action, retitle_field_map_legend
 from .context_menu import ContextMenus
 from .toolbar_host import ToolbarHost, plain_title
 from .visibility_all import make_menu_action_hide as hide_all_menu_action, make_menu_action_show as show_all_menu_action
@@ -124,6 +125,7 @@ class LayersPanelToolsPlugin:
             multiline_menu_action(self.iface),
             line_dir_menu_action(self.iface),
             quick_classify_menu_action(self.iface),
+            field_map_menu_action(self.iface),
         ]
         self._mount_menu()
         language_changed().connect(self._on_language)
@@ -215,6 +217,7 @@ class LayersPanelToolsPlugin:
         close_multiline()
         close_line_dir()
         close_quick_classify()
+        close_field_map()
         try:
             close_layer_tags()
         except Exception:
@@ -463,6 +466,14 @@ class LayersPanelToolsPlugin:
                 self._retitle(action)
             self.host.refresh_tips()
         subcommands.retitle()
+        try:
+            retitle_multiline_legend()
+        except Exception:
+            pass  # nosec
+        try:
+            retitle_field_map_legend()
+        except Exception:
+            pass  # nosec
         self._mount_menu()
 
     def _retitle(self, action):

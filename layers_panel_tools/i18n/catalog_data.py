@@ -2423,6 +2423,26 @@ def _load_de():
     DE.update(module.DE)
 
 
+def _load_field_map():
+    """Translations for the field-mapping copy tool."""
+    import importlib.util
+    from pathlib import Path
+
+    path = Path(__file__).with_name("catalog_field_map.py")
+    if not path.is_file():
+        return
+    spec = importlib.util.spec_from_file_location("lpt_catalog_field_map", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    EN.update(module.EN)
+    ES.update(module.ES)
+    FR.update(module.FR)
+    AR.update(module.AR)
+    if getattr(module, "DE", None):
+        DE.update(module.DE)
+
+
 _load_extra()
 _load_line_dir()
 _load_de()
+_load_field_map()

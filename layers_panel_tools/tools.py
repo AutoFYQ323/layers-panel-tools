@@ -31,6 +31,7 @@ from .class_export import make_action as class_export_action
 from .multiline_tool import make_action as multiline_action
 from .line_dir_tool import make_action as line_dir_action
 from .quick_classify import make_action as quick_classify_action
+from .field_map_tool import make_action as field_map_action
 
 
 def extra_actions(iface):
@@ -54,6 +55,7 @@ def extra_actions(iface):
         multiline_action(iface),
         line_dir_action(iface),
         quick_classify_action(iface),
+        field_map_action(iface),
         organize_action(iface),
         repair_action(iface),
         find_action(iface),
